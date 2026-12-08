@@ -1,0 +1,34 @@
+zadanie.md
+
+# Local credentials and environment
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.venv/
+venv/
+/Time Series DB/api_key.txt
+
+# Downloaded data and local tooling
+bicycle_counts_2026-03-01_to_2026-05-30.jsonl
+/Time Series DB/sample_bicycle_counts.py
+/DocumentDB/.mongodb/
+/DocumentDB/mongo-data/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editor settings and OS metadata
+.vscode/
+.idea/
+*.swp
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.directory
