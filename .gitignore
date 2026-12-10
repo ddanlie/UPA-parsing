@@ -15,6 +15,7 @@ bicycle_counts_2026-03-01_to_2026-05-30.jsonl
 /Time Series DB/sample_bicycle_counts.py
 /DocumentDB/.mongodb/
 /DocumentDB/mongo-data/
+/Time Series DB/.influxdb/
 
 # Python caches
 __pycache__/

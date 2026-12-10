@@ -1,0 +1,8 @@
+# Local Neo4j installation and database files
+/.neo4j/
+/.neo4j-windows.zip
+
+# Downloaded PID datasets
+/.PID_GTFS.zip
+/PID_GTFS.zip
+/DOP_CUR_DOP_PID_LINKY_L.geojson
