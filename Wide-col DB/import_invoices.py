@@ -2,6 +2,7 @@ import csv
 import unicodedata
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
+from os import environ
 from pathlib import Path
 
 
@@ -102,7 +103,7 @@ def execute_schema(session):
     for statement in SCHEMA_PATH.read_text(encoding="utf-8").split(";"):
         statement = statement.strip()
         if statement:
-            session.execute(statement)
+            session.execute(statement, timeout=60)
 
 
 # Import invoices into Cassandra
@@ -158,7 +159,7 @@ def main():
 
     # Setup local Cassandra listener
     from cassandra.cluster import Cluster
-    cluster = Cluster(["127.0.0.1"], port=9042)
+    cluster = Cluster([environ.get("CASSANDRA_HOST", "127.0.0.1")], port=9042)
     try:
         session = cluster.connect()
         try:

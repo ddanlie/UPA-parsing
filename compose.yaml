@@ -1,0 +1,81 @@
+name: upa-databases
+
+services:
+  mongodb:
+    image: mongo:8.0
+    ports: ["127.0.0.1:27017:27017"]
+    volumes: ["mongodb-data:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ping: 1}).ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  neo4j:
+    image: neo4j:5.26-community
+    ports: ["127.0.0.1:7474:7474", "127.0.0.1:7687:7687"]
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-upa-neo4j-local}
+    volumes: ["neo4j-data:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -a bolt://localhost:7687 -u neo4j -p \"$${NEO4J_AUTH#*/}\" 'RETURN 1'"]
+      interval: 5s
+      timeout: 15s
+      retries: 24
+
+  influxdb:
+    image: influxdb:2.7
+    ports: ["127.0.0.1:8086:8086"]
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: upa
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD:-upa-influx-local}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_V2_TOKEN:-upa-influx-local-demo-token}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_V2_ORG:-upa}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET:-bicycle_counts}
+    volumes: ["influxdb-data:/var/lib/influxdb2", "influxdb-config:/etc/influxdb2"]
+    healthcheck:
+      test: ["CMD", "influx", "ping", "--host", "http://localhost:8086"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  cassandra:
+    image: cassandra:5.0
+    ports: ["127.0.0.1:9042:9042"]
+    environment:
+      MAX_HEAP_SIZE: 1G
+      HEAP_NEWSIZE: 256M
+    volumes: ["cassandra-data:/var/lib/cassandra"]
+    healthcheck:
+      test: ["CMD", "cqlsh", "127.0.0.1", "-e", "SELECT release_version FROM system.local;"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+
+  importer:
+    profiles: [import]
+    build: .
+    volumes:
+      - ./DocumentDB:/examples/DocumentDB:ro
+      - ./GraphDB:/examples/GraphDB:ro
+      - ./Time Series DB:/examples/Time Series DB:ro
+      - ./Wide-col DB:/examples/Wide-col DB:ro
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-upa-neo4j-local}
+      INFLUXDB_V2_URL: http://influxdb:8086
+      INFLUXDB_V2_TOKEN: ${INFLUXDB_V2_TOKEN:-upa-influx-local-demo-token}
+      INFLUXDB_V2_ORG: ${INFLUXDB_V2_ORG:-upa}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-bicycle_counts}
+      CASSANDRA_HOST: cassandra
+    entrypoint: ["python"]
+    command: ["--help"]
+
+volumes:
+  mongodb-data:
+  neo4j-data:
+  influxdb-data:
+  influxdb-config:
+  cassandra-data:

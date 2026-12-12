@@ -4,5 +4,6 @@
 
 # Downloaded PID datasets
 /.PID_GTFS.zip
+/.pid_gtfs.zip
 /PID_GTFS.zip
 /DOP_CUR_DOP_PID_LINKY_L.geojson
